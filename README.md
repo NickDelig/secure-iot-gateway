@@ -18,6 +18,43 @@ The infrastructure consists of three services:
 - **Edge Gateway:** Receives sensor measurements and forwards them to the backend.
 - **Backend:** Receives and processes measurements.
 
+## 3. Technologies
+
+- Ubuntu Server
+- Docker and Docker Compose
+- Python 3.12
+- FastAPI
+- Uvicorn
+- Linux networking
+
+## 4. Security Measures
+
+The current implementation includes:
+
+- Network segmentation using separate Docker bridge networks.
+- Restricted communication between IoT devices and backend services.
+- Gateway-based communication between the IoT and backend networks.
+- Non-root execution of containers.
+- Read-only container filesystems.
+- Dropped Linux capabilities.
+- No-new-privileges security option.
+
+## 5. Current Status
+
+Stage 1 - Infrastructure Implementation and Validation: Completed.
+
+The communication flow between the IoT Device, Gateway and Backend
+has been successfully tested. Network segmentation and container
+security configurations have also been validated.
+
+## 6. Future Work
+
+- Device identity and registration.
+- Post-Quantum Cryptography integration using ML-KEM and ML-DSA.
+- Zero Trust authentication and authorization.
+- Device-specific access policies.
+- Security and performance evaluation.
+
 ### Network Segmentation
 
 | Network | Subnet | Components |
