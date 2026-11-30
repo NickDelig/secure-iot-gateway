@@ -27,7 +27,83 @@ The infrastructure consists of three services:
 - Uvicorn
 - Linux networking
 
-## 4. Security Measures
+
+## 4. Running the Project
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- Ubuntu Server or another Linux distribution
+- Docker Engine
+- Docker Compose
+
+### 4.1 Clone the Repository
+
+```bash
+git clone https://github.com/NickDelig/secure-iot-gateway.git
+cd secure-iot-gateway
+```
+
+### 4.2 Build and Start the Containers
+
+```bash
+sudo docker compose up -d --build
+```
+
+### 4.3 Check Container Status
+
+```bash
+sudo docker compose ps
+```
+
+The following services should be running:
+
+- `iot-device-1`
+- `gateway`
+- `backend`
+
+### 4.4 Check Service Health
+
+Check the Gateway:
+
+```bash
+sudo docker compose exec gateway python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
+```
+
+Check the Backend:
+
+```bash
+sudo docker compose exec backend python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
+```
+
+Both services should return a healthy response.
+
+### 4.5 Monitor the Logs
+
+Monitor the IoT Device:
+
+```bash
+sudo docker compose logs -f iot-device-1
+```
+
+Monitor the Gateway and Backend:
+
+```bash
+sudo docker compose logs -f gateway backend
+```
+
+The IoT Device should periodically send temperature measurements through the Gateway to the Backend.
+
+Press `Ctrl + C` to stop viewing the logs.
+
+### 4.6 Stop the Project
+
+```bash
+sudo docker compose down
+```
+
+## 5. Security Measures
 
 The current implementation includes:
 
@@ -39,7 +115,7 @@ The current implementation includes:
 - Dropped Linux capabilities.
 - No-new-privileges security option.
 
-## 5. Current Status
+## 6. Current Status
 
 Stage 1 - Infrastructure Implementation and Validation: Completed.
 
@@ -47,13 +123,14 @@ The communication flow between the IoT Device, Gateway and Backend
 has been successfully tested. Network segmentation and container
 security configurations have also been validated.
 
-## 6. Future Work
+## 7. Future Work
 
 - Device identity and registration.
 - Post-Quantum Cryptography integration using ML-KEM and ML-DSA.
 - Zero Trust authentication and authorization.
 - Device-specific access policies.
 - Security and performance evaluation.
+
 
 ### Network Segmentation
 
@@ -63,6 +140,7 @@ security configurations have also been validated.
 | Backend Network | 10.10.30.0/24 | Gateway, Backend |
 
 The Gateway is the only component connected to both networks. Direct communication between the IoT Device and Backend is blocked.
+
 
 ### Communication Flow
 
@@ -77,3 +155,5 @@ Edge Gateway
      v
 Backend
 10.10.30.10
+
+
