@@ -1,0 +1,167 @@
+
+services:
+
+  # -------------------------
+  # BACKEND SERVICE
+  # -------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    command:
+      - uvicorn
+      - backend.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+    environment:
+      PYTHONUNBUFFERED: "1"
+
+    networks:
+      backend_net:
+        ipv4_address: 10.10.30.10
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+    restart: unless-stopped
+
+    read_only: true
+    tmpfs:
+      - /tmp
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+
+  # -------------------------
+  # GATEWAY SERVICE
+  # -------------------------
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    command:
+      - uvicorn
+      - gateway.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+    environment:
+      BACKEND_URL: http://backend:8000
+      PYTHONUNBUFFERED: "1"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      iot_net:
+        ipv4_address: 10.10.10.2
+      backend_net:
+        ipv4_address: 10.10.30.2
+
+    # Local access for testing through SSH tunnel only
+    ports:
+      - "127.0.0.1:8001:8000"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+    restart: unless-stopped
+
+    read_only: true
+    tmpfs:
+      - /tmp
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+
+  # -------------------------
+  # IOT DEVICE SERVICE
+  # -------------------------
+  iot-device-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    command:
+      - python
+      - -u
+      - iot_device/sensor.py
+
+    environment:
+      GATEWAY_URL: http://gateway:8000/forward
+      PYTHONUNBUFFERED: "1"
+
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+    networks:
+      iot_net:
+        ipv4_address: 10.10.10.10
+
+    restart: unless-stopped
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+
+# -------------------------
+# NETWORK CONFIGURATION
+# -------------------------
+networks:
+
+  iot_net:
+    name: pq-iot-network
+    driver: bridge
+    internal: true
+
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+
+  backend_net:
+    name: pq-backend-network
+    driver: bridge
+    internal: true
+
+    ipam:
+      config:
+        - subnet: 10.10.30.0/24

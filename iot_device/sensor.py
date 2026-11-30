@@ -1,0 +1,61 @@
+
+import random
+import time
+import httpx
+
+DEVICE_ID = "sensor_001"
+
+import os
+
+GATEWAY_URL = os.getenv(
+    "GATEWAY_URL",
+    "http://127.0.0.1:8001/forward"
+)
+
+
+def read_temperature():
+    """Simulate a temperature sensor reading."""
+    return round(random.uniform(20.0, 40.0), 2)
+
+
+def send_to_gateway(data):
+    """Send sensor data to the IoT Gateway."""
+
+    try:
+        response = httpx.post(
+            GATEWAY_URL,
+            json=data,
+            timeout=5.0
+        )
+
+        response.raise_for_status()
+
+        print("Gateway response:", response.json())
+
+    except httpx.HTTPError as error:
+        print("Communication error:", error)
+
+
+def main():
+
+    print(f"Starting IoT device: {DEVICE_ID}")
+
+    while True:
+
+        temperature = read_temperature()
+
+        data = {
+            "device_id": DEVICE_ID,
+            "temperature": temperature,
+            "sensor_type": "temperature"
+        }
+
+        print("\nSending measurement:", data)
+
+        send_to_gateway(data)
+
+        time.sleep(5)
+
+
+if __name__ == "__main__":
+    main()

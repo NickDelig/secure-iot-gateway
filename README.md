@@ -1,0 +1,42 @@
+# Secure IoT Gateway
+
+A Zero Trust IoT Edge Gateway with Post-Quantum Cryptography (PQC).
+
+## 1. Project Overview
+
+This project aims to design and implement a secure IoT architecture based on Zero Trust principles and Post-Quantum Cryptography.
+
+An Edge Gateway acts as the intermediate component between IoT devices and backend services. It will provide device authentication, access control and cryptographic operations.
+
+Current milestone: Stage 1 - Infrastructure Implementation and Validation.
+
+## 2. Architecture
+
+The infrastructure consists of three services:
+
+- **IoT Device:** Simulates a temperature sensor.
+- **Edge Gateway:** Receives sensor measurements and forwards them to the backend.
+- **Backend:** Receives and processes measurements.
+
+### Network Segmentation
+
+| Network | Subnet | Components |
+|---|---|---|
+| IoT Network | 10.10.10.0/24 | IoT Device, Gateway |
+| Backend Network | 10.10.30.0/24 | Gateway, Backend |
+
+The Gateway is the only component connected to both networks. Direct communication between the IoT Device and Backend is blocked.
+
+### Communication Flow
+
+```text
+IoT Device
+10.10.10.10
+     |
+     v
+Edge Gateway
+10.10.10.2 / 10.10.30.2
+     |
+     v
+Backend
+10.10.30.10
