@@ -18,11 +18,11 @@ services:
       - ./secrets/tls/backend.crt:/run/tls/backend.crt:ro
       - ./secrets/tls/backend.key:/run/tls/backend.key:ro
       - ./secrets/tls/ca.crt:/run/tls/ca.crt:ro
-      - ./config/openssl-backend-classical.cnf:/run/openssl-backend-classical.cnf:ro
+      - ./config/openssl-backend-hybrid.cnf:/run/openssl-backend-hybrid.cnf:ro
 
     environment:
       PYTHONUNBUFFERED: "1"
-      OPENSSL_CONF: /run/openssl-backend-classical.cnf
+      OPENSSL_CONF: /run/openssl-backend-hybrid.cnf
 
     networks:
       backend_net:
