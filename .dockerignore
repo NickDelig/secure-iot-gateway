@@ -5,3 +5,12 @@ __pycache__
 .env
 data/
 logs/
+
+# TLS certificates and private keys
+# These files will be mounted at runtime, never copied into images.
+secrets/
+*.key
+*.pem
+*.crt
+*.csr
+*.srl

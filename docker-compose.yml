@@ -56,12 +56,9 @@ services:
       dockerfile: Dockerfile
 
     command:
-      - uvicorn
-      - gateway.main:app
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8000"
+      - python
+      - -m
+      - gateway.server
 
     environment:
       BACKEND_URL: http://backend:8000
@@ -79,6 +76,9 @@ services:
 
     volumes:
       - gateway_data:/app/data
+      - ./secrets/tls/gateway.crt:/run/tls/gateway.crt:ro
+      - ./secrets/tls/gateway.key:/run/tls/gateway.key:ro
+      - ./secrets/tls/ca.crt:/run/tls/ca.crt:ro
 
     # Local access for testing through SSH tunnel only
     ports:
@@ -89,7 +89,7 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+        - "import ssl, urllib.request; ctx = ssl.create_default_context(cafile='/run/tls/ca.crt'); urllib.request.urlopen('https://gateway:8000/health', context=ctx, timeout=3)"
       interval: 15s
       timeout: 5s
       retries: 3
@@ -121,9 +121,13 @@ services:
       - iot_device/sensor.py
 
     environment:
-      GATEWAY_URL: http://gateway:8000/forward
+      GATEWAY_URL: https://gateway:8000/forward
       DEVICE_TOKEN: ${SENSOR_001_TOKEN:?SENSOR_001_TOKEN must be set in .env}
+      CA_CERT_PATH: /run/tls/ca.crt
       PYTHONUNBUFFERED: "1"
+
+    volumes:
+      - ./secrets/tls/ca.crt:/run/tls/ca.crt:ro
 
     depends_on:
       gateway:

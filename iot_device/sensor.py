@@ -10,7 +10,14 @@ DEVICE_ID = "sensor_001"
 
 GATEWAY_URL = os.getenv(
     "GATEWAY_URL",
-    "http://127.0.0.1:8001/forward"
+    "https://gateway:8000/forward"
+)
+
+DEVICE_TOKEN = os.getenv("DEVICE_TOKEN")
+
+CA_CERT_PATH = os.getenv(
+    "CA_CERT_PATH",
+    "/run/tls/ca.crt"
 )
 
 DEVICE_TOKEN = os.getenv("DEVICE_TOKEN")
@@ -38,8 +45,9 @@ def send_to_gateway(data):
             GATEWAY_URL,
             json=data,
             headers=headers,
+            verify=CA_CERT_PATH,
             timeout=5.0
-        )
+)
 
         response.raise_for_status()
 
