@@ -10,15 +10,19 @@ services:
       dockerfile: Dockerfile
 
     command:
-      - uvicorn
-      - backend.main:app
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8000"
+      - python
+      - -m
+      - backend.server
+
+    volumes:
+      - ./secrets/tls/backend.crt:/run/tls/backend.crt:ro
+      - ./secrets/tls/backend.key:/run/tls/backend.key:ro
+      - ./secrets/tls/ca.crt:/run/tls/ca.crt:ro
+      - ./config/openssl-backend-classical.cnf:/run/openssl-backend-classical.cnf:ro
 
     environment:
       PYTHONUNBUFFERED: "1"
+      OPENSSL_CONF: /run/openssl-backend-classical.cnf
 
     networks:
       backend_net:
@@ -29,7 +33,7 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+        - "import ssl, urllib.request; ctx = ssl.create_default_context(cafile='/run/tls/ca.crt'); urllib.request.urlopen('https://backend:8000/health', context=ctx, timeout=3)"
       interval: 15s
       timeout: 5s
       retries: 3
@@ -61,8 +65,10 @@ services:
       - gateway.server
 
     environment:
-      BACKEND_URL: http://backend:8000
+      BACKEND_URL: https://backend:8000
+      BACKEND_CA_CERT_PATH: /run/tls/ca.crt
       PYTHONUNBUFFERED: "1"
+      OPENSSL_CONF: /run/openssl-gateway-mixed.cnf
 
     depends_on:
       backend:
@@ -79,6 +85,7 @@ services:
       - ./secrets/tls/gateway.crt:/run/tls/gateway.crt:ro
       - ./secrets/tls/gateway.key:/run/tls/gateway.key:ro
       - ./secrets/tls/ca.crt:/run/tls/ca.crt:ro
+      - ./config/openssl-gateway-mixed.cnf:/run/openssl-gateway-mixed.cnf:ro
 
     # Local access for testing through SSH tunnel only
     ports:
@@ -125,9 +132,11 @@ services:
       DEVICE_TOKEN: ${SENSOR_001_TOKEN:?SENSOR_001_TOKEN must be set in .env}
       CA_CERT_PATH: /run/tls/ca.crt
       PYTHONUNBUFFERED: "1"
+      OPENSSL_CONF: /run/openssl-iot-classical.cnf
 
     volumes:
       - ./secrets/tls/ca.crt:/run/tls/ca.crt:ro
+      - ./config/openssl-iot-classical.cnf:/run/openssl-iot-classical.cnf:ro
 
     depends_on:
       gateway:

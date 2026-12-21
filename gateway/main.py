@@ -1,7 +1,9 @@
 
 import math
 import os
-
+import math
+import os
+import ssl
 import httpx
 
 from contextlib import asynccontextmanager
@@ -32,11 +34,22 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-
 BACKEND_URL = os.getenv(
     "BACKEND_URL",
-    "http://backend:8000"
+    "https://backend:8000"
 )
+
+BACKEND_CA_CERT = os.getenv(
+    "BACKEND_CA_CERT_PATH",
+    "/run/tls/ca.crt"
+)
+
+BACKEND_TLS_CONTEXT = ssl.create_default_context(
+    cafile=BACKEND_CA_CERT
+)
+
+BACKEND_TLS_CONTEXT.minimum_version = ssl.TLSVersion.TLSv1_3
+BACKEND_TLS_CONTEXT.maximum_version = ssl.TLSVersion.TLSv1_3
 
 
 @app.get("/health")
@@ -156,7 +169,10 @@ async def forward(
     print(f"Received measurement: {temperature}")
 
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(
+            timeout=5.0,
+            verify=BACKEND_TLS_CONTEXT
+    ) as client:
 
             response = await client.post(
                 f"{BACKEND_URL}/ingest",
