@@ -15,7 +15,9 @@ RUN pip install --no-cache-dir \
     -r /tmp/gateway.txt \
     -r /tmp/iot.txt
 
-RUN useradd --create-home --uid 10001 appuser
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/data \
+    && chown appuser:appuser /app/data
 
 COPY backend/ /app/backend/
 COPY gateway/ /app/gateway/

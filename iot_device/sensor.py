@@ -1,16 +1,31 @@
 
+import os
 import random
 import time
+
 import httpx
+
 
 DEVICE_ID = "sensor_001"
 
-import os
-
 GATEWAY_URL = os.getenv(
     "GATEWAY_URL",
-    "http://127.0.0.1:8001/forward"
+    "https://gateway:8000/forward"
 )
+
+DEVICE_TOKEN = os.getenv("DEVICE_TOKEN")
+
+CA_CERT_PATH = os.getenv(
+    "CA_CERT_PATH",
+    "/run/tls/ca.crt"
+)
+
+DEVICE_TOKEN = os.getenv("DEVICE_TOKEN")
+
+if not DEVICE_TOKEN:
+    raise RuntimeError(
+        "DEVICE_TOKEN environment variable is required"
+    )
 
 
 def read_temperature():
@@ -19,14 +34,20 @@ def read_temperature():
 
 
 def send_to_gateway(data):
-    """Send sensor data to the IoT Gateway."""
+    """Send authenticated sensor data to the IoT Gateway."""
+
+    headers = {
+        "Authorization": f"Bearer {DEVICE_TOKEN}"
+    }
 
     try:
         response = httpx.post(
             GATEWAY_URL,
             json=data,
+            headers=headers,
+            verify=CA_CERT_PATH,
             timeout=5.0
-        )
+)
 
         response.raise_for_status()
 
