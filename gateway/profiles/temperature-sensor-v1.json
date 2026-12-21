@@ -1,0 +1,25 @@
+
+{
+  "profile_id": "temperature-sensor-v1",
+  "device_type": "temperature_sensor",
+  "description": "Communication policy for authorized temperature sensors",
+
+  "allowed_communications": {
+    "outbound": [
+      {
+        "destination": "gateway",
+        "protocol": "TCP",
+        "port": 8000
+      }
+    ],
+    "inbound": []
+  },
+
+  "allowed_api": [
+    {
+      "method": "POST",
+      "path": "/forward",
+      "action": "publish_telemetry"
+    }
+  ]
+}

@@ -77,6 +77,9 @@ services:
       backend_net:
         ipv4_address: 10.10.30.2
 
+    volumes:
+      - gateway_data:/app/data
+
     # Local access for testing through SSH tunnel only
     ports:
       - "127.0.0.1:8001:8000"
@@ -119,6 +122,7 @@ services:
 
     environment:
       GATEWAY_URL: http://gateway:8000/forward
+      DEVICE_TOKEN: ${SENSOR_001_TOKEN:?SENSOR_001_TOKEN must be set in .env}
       PYTHONUNBUFFERED: "1"
 
     depends_on:
@@ -165,3 +169,7 @@ networks:
     ipam:
       config:
         - subnet: 10.10.30.0/24
+
+volumes:
+  gateway_data:
+    name: pq-gateway-data
